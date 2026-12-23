@@ -6,7 +6,7 @@
   <!-- Discover shared styles early; their stylesheet order below preserves the cascade. -->
   <link rel="preload" href="/readability.css" as="style" />
   <link rel="preload" href="/header.css" as="style" />
-  <link rel="preload" href="/fonts/orbitron-900.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="/fonts/orbitron-900.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preconnect" href="https://cdn.akamai.steamstatic.com" />
   <link rel="preload" as="image" href="https://cdn.akamai.steamstatic.com/steam/apps/388970/header.jpg?t=1667475574" fetchpriority="high" />
   <!-- Strip legacy WordPress/Wordfence query-string URLs (?ND, ?s=, ?wordfence_lh=…)
@@ -63,7 +63,7 @@
       "@id": "https://ruxar.com/#izbot",
       "name": "iZBOT",
       "description": "A fast-paced precision platformer where you guide a nimble robot through hazard-filled levels. Tight controls, instant deaths, one more try.",
-      "url": "https://store.steampowered.com/app/388970/iZBOT/",
+      "url": "https://ruxar.com/games/izbot/",
       "image": "https://cdn.akamai.steamstatic.com/steam/apps/388970/header.jpg",
       "genre": [
         "Platformer",
@@ -91,7 +91,7 @@
       "@id": "https://ruxar.com/#izbot2",
       "name": "iZBOT 2",
       "description": "The sequel to iZBOT. Expanded precision platformer levels, new mechanics, and the same tight controls — harder than ever.",
-      "url": "https://store.steampowered.com/app/1452790/IZBOT_2/",
+      "url": "https://ruxar.com/games/izbot-2/",
       "image": "https://cdn.akamai.steamstatic.com/steam/apps/1452790/header.jpg",
       "genre": [
         "Platformer",
@@ -139,15 +139,15 @@
     /* Preload the title face and briefly block fallback text to avoid a font flash. */
     @font-face {
       font-family: 'Orbitron'; font-style: normal; font-weight: 400;
-      font-display: block; src: url('/fonts/orbitron-400.ttf') format('truetype');
+      font-display: block; src: url('/fonts/orbitron-400.woff2') format('woff2');
     }
     @font-face {
       font-family: 'Orbitron'; font-style: normal; font-weight: 700;
-      font-display: block; src: url('/fonts/orbitron-700.ttf') format('truetype');
+      font-display: block; src: url('/fonts/orbitron-700.woff2') format('woff2');
     }
     @font-face {
       font-family: 'Orbitron'; font-style: normal; font-weight: 900;
-      font-display: block; src: url('/fonts/orbitron-900.ttf') format('truetype');
+      font-display: block; src: url('/fonts/orbitron-900.woff2') format('woff2');
     }
     :root {
       --bg:          #05070d;

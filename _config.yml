@@ -1,0 +1,10 @@
+# GitHub Pages: keep internal files out of the published site.
+# Do not add .nojekyll; Jekyll is also what hides the _TEMPLATE files.
+exclude:
+  - README.md
+  - docs/
+  - tests/
+  - node_modules/
+  - vendor/
+  - Gemfile
+  - Gemfile.lock

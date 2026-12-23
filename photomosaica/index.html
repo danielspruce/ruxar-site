@@ -3,10 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Photomosaica – Photo Mosaic Software for Windows | Private, Offline, One-Time Purchase</title>
+  <title>Photomosaica – Photo Mosaic Software for Windows | Ruxar</title>
   <meta name="description" content="Create stunning photo mosaics on your PC with Photomosaica. No subscriptions, no uploads, no AI scanning. 100% offline Windows software. Available on Gumroad." />
   <link rel="canonical" href="https://ruxar.com/photomosaica/" />
-  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ruxar" />
+  <meta property="og:url" content="https://ruxar.com/photomosaica/" />
+  <meta property="og:title" content="Photomosaica – Photo Mosaic Software for Windows | Ruxar" />
+  <meta property="og:description" content="Create stunning photo mosaics on your PC with Photomosaica. No subscriptions, no uploads, no AI scanning. 100% offline Windows software. Available on Gumroad." />
+  <meta property="og:image" content="https://ruxar.com/img/photomosaica/social.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Photomosaica app beside a photo mosaic of a rainbow lorikeet" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#1565C0" />
   <link rel="icon" type="image/png" sizes="96x96" href="/img/favicon-96x96.png" />
   <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
@@ -46,7 +55,9 @@
         },
         "description": "Create stunning photo mosaics on your PC. Private, offline, one-time purchase. No subscriptions, no uploads, no AI scanning.",
         "url": "https://ruxar.com/photomosaica/",
-        "screenshot": "https://ruxar.com/img/photomosaica/hero.jpg"
+        "image": "https://ruxar.com/img/photomosaica/social.jpg",
+        "screenshot": "https://ruxar.com/img/photomosaica/app-screenshot.webp",
+        "publisher": { "@type": "Organization", "@id": "https://ruxar.com/#organization", "name": "Ruxar", "url": "https://ruxar.com/" }
       },
       {
         "@type": "FAQPage",
@@ -195,6 +206,8 @@
       object-position: center top;
       display: block;
     }
+
+    .price-note { margin-top: 16px; font-size: 0.95rem; font-weight: 600; color: var(--text); }
 
     /* ─── TRUST STRIP ─── */
     .trust {
@@ -482,6 +495,12 @@
       color: var(--muted);
     }
 
+    footer a { color: var(--blue); display: inline-block; padding: 4px 0; }
+
+    /* Show the whole app window instead of cropping it to 4:3. */
+    .privacy-img:has(.app-shot) { aspect-ratio: 1200 / 847; }
+    .use-card-img .app-shot { object-fit: contain; }
+
     /* ─── RESPONSIVE ─── */
     @media (max-width: 900px) {
       .use-cases-grid { grid-template-columns: 1fr; }
@@ -525,6 +544,7 @@
   </style>
 </head>
 <body>
+<main>
 
 <!-- ─── HERO ─── -->
 <section style="padding:0;">
@@ -534,15 +554,16 @@
       <h1>Photo Mosaic Software for Windows — Private, Offline &amp; One-Time Purchase</h1>
       <p class="hero-sub">Create stunning photo mosaics on your PC. No subscriptions, no uploads, no AI scanning.</p>
       <div class="hero-ctas">
-        <a class="button" href="https://sprucetree4.gumroad.com/l/PhotoMosaica">
+        <a class="button" href="https://sprucetree4.gumroad.com/l/PhotoMosaica" data-placement="hero">
 
           Buy on Gumroad
         </a>
         <a href="#examples" class="button button-outline">View Examples</a>
       </div>
+      <p class="price-note">US$14.99 · One-time purchase · Windows</p>
     </div>
     <div class="hero-img">
-      <img src="/img/photomosaica/hero.jpg" alt="Woman hanging a large photo mosaic wedding portrait on the wall" width="600" height="450" />
+      <img src="/img/photomosaica/hero.webp" alt="Woman hanging a large photo mosaic wedding portrait on the wall" width="1200" height="800" fetchpriority="high" />
     </div>
   </div>
 </section>
@@ -609,7 +630,7 @@
     </div>
 
     <div class="cta-center">
-      <a href="https://sprucetree4.gumroad.com/l/PhotoMosaica" class="button">Buy on Gumroad</a>
+      <a href="https://sprucetree4.gumroad.com/l/PhotoMosaica" data-placement="comparison" class="button">Buy on Gumroad</a>
     </div>
   </div>
 </section>
@@ -642,7 +663,7 @@
         <p class="privacy-note">Your family photos are private. Photomosaica keeps them that way.</p>
       </div>
       <div class="privacy-img">
-        <img src="/img/photomosaica/family.jpg" alt="Elderly couple viewing their finished photo mosaic portrait on the wall" width="600" height="450" />
+        <img class="app-shot" src="/img/photomosaica/app-screenshot.webp" alt="Photomosaica for Windows with target image, photo library and mosaic settings, beside a finished lorikeet mosaic" width="1200" height="847" loading="lazy" />
       </div>
     </div>
   </div>
@@ -656,21 +677,21 @@
     <div class="use-cases-grid">
       <div class="use-card">
         <div class="use-card-img">
-          <img src="/img/photomosaica/family.jpg" alt="Custom photo mosaic birthday card with puppy portrait made from tiles" width="400" height="300" />
+          <img src="/img/photomosaica/puppy-card.webp" alt="Birthday card with a photo mosaic of a sleeping puppy" width="900" height="600" loading="lazy" />
         </div>
         <div class="use-card-caption">Custom Cards</div>
       </div>
       <div class="use-card">
         <div class="use-card-img">
-          <img src="/img/photomosaica/hero.jpg" alt="Large photo mosaic used as a wedding gift hung on the wall" width="400" height="300" />
+          <img src="/img/photomosaica/hero.webp" alt="Large photo mosaic used as a wedding gift hung on the wall" width="1200" height="800" loading="lazy" />
         </div>
         <div class="use-card-caption">Wedding Gifts</div>
       </div>
       <div class="use-card">
         <div class="use-card-img">
-          <img src="/img/photomosaica/editing.jpg" alt="Photomosaica software open on a computer showing mosaic editing interface" width="400" height="300" />
+          <img class="app-shot" src="/img/photomosaica/app-screenshot.webp" alt="Photomosaica settings for tile size, grid width and photo reuse, beside a finished mosaic" width="1200" height="847" loading="lazy" />
         </div>
-        <div class="use-card-caption">Create &amp; Edit</div>
+        <div class="use-card-caption">Create on Your PC</div>
       </div>
     </div>
   </div>
@@ -679,7 +700,7 @@
 <!-- ─── FAQ ─── -->
 <section class="faq">
   <div class="section-inner">
-    <h2>Photo Mosaic Ideas</h2>
+    <h2>Photomosaica FAQ</h2>
     <p class="section-lead">Common questions about creating photo mosaics with Photomosaica.</p>
     <div class="faq-grid">
       <div class="faq-item">
@@ -703,20 +724,24 @@
 </section>
 
 <!-- ─── FINAL CTA BAND ─── -->
-<section class="cta-band" id="coming-soon">
+<section class="cta-band" id="buy">
   <div class="section-inner">
     <h2>Create a Photo Mosaic — Privately, Offline, Forever</h2>
-    <a class="button" href="https://sprucetree4.gumroad.com/l/PhotoMosaica">
+    <a class="button" href="https://sprucetree4.gumroad.com/l/PhotoMosaica" data-placement="final">
 
       Buy on Gumroad
     </a>
   </div>
 </section>
 
+</main>
+
 <!-- ─── FOOTER ─── -->
 <footer>
-  <p>Photomosaica — Photo Mosaic Software for Windows.</p>
+  <p>Photomosaica — Photo Mosaic Software for Windows, made by <a href="/">Ruxar</a>.</p>
+  <p><a href="/about/">About the developer</a> · <a href="/more/">More from Ruxar</a></p>
 </footer>
 
+<script src="/site.js" defer></script>
 </body>
 </html>
