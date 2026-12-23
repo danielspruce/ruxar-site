@@ -5,6 +5,7 @@
 `site.js` handles all Steam click events and mobile menu focus, Escape,
 background interaction, and resize cleanup. Keep its script include in new
 pages and avoid adding a second inline tracker or menu handler.
+The `gumroad_click` event includes `product`, `page`, and `placement`.
 The `steam_click` event includes `game`, `page`, `placement`, and `link_url`.
 Register `placement` as an event-scoped custom dimension in GA4 if needed
 for reporting by button. Steam UTMs work independently of GA4.

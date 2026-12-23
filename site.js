@@ -15,6 +15,13 @@
       });
       return;
     }
+    if (url.hostname === 'sprucetree4.gumroad.com') {
+      window.gtag('event', 'gumroad_click', {
+        product: 'photomosaica', page: location.pathname,
+        placement: link.dataset?.placement || 'unlabelled'
+      });
+      return;
+    }
     if (url.hostname !== 'store.steampowered.com') return;
     const game = url.pathname.includes('/app/388970/') ? 'izbot'
       : url.pathname.includes('/app/1452790/') ? 'izbot2' : 'ruxar';

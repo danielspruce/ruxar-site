@@ -99,6 +99,11 @@ test('all public content headers use the Ruxar logo and homepage navigation', ()
   for (const file of files) {
     const html = fs.readFileSync(file, 'utf8');
     if (file.includes('design-concepts') || /http-equiv="refresh"|window\.location\.replace/i.test(html)) continue;
+    // Photomosaica is a standalone product page: footer links replace the studio header.
+    if (path.relative(root, file) === path.join('photomosaica', 'index.html')) {
+      assert.match(html, /<footer>[\s\S]*<a href="\/">Ruxar<\/a>/);
+      continue;
+    }
     const header = html.match(/<header class="site-header">([\s\S]*?)<\/header>/);
     assert.ok(header, `Missing studio header: ${file}`);
     const brand = header[1].match(/<a\b[^>]*class="site-brand"[^>]*>([\s\S]*?)<\/a>/);
@@ -108,4 +113,39 @@ test('all public content headers use the Ruxar logo and homepage navigation', ()
     assert.deepEqual(links, ['/', '/#games', '/blog/', '/about/', '/press/', 'https://store.steampowered.com/search/'], file);
     assert.equal((html.match(/<link rel="stylesheet" href="\/header.css"/g) || []).length, 1, file);
   }
+});
+
+test('Gumroad clicks report the product and placement', () => {
+  const handlers = {}, events = [];
+  const window = { gtag: (...args) => events.push(args) };
+  const document = { addEventListener: (type, fn) => handlers[type] = fn, querySelector: () => null };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'site.js'), 'utf8'), {
+    document, window, URL, location: { href: 'https://ruxar.com/photomosaica/', pathname: '/photomosaica/' }
+  });
+  const link = { href: 'https://sprucetree4.gumroad.com/l/PhotoMosaica', dataset: { placement: 'hero' } };
+  handlers.click({ target: { closest: () => link } });
+  assert.equal(events.length, 1);
+  assert.equal(events[0][1], 'gumroad_click');
+  assert.equal(events[0][2].placement, 'hero');
+});
+
+test('every indexable page is in the sitemap and linked from another page', () => {
+  const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+  const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).sort();
+  const pages = new Map();
+  for (const file of files) {
+    const html = fs.readFileSync(file, 'utf8');
+    if (file.includes('TEMPLATE') || /content="noindex|http-equiv="refresh"/.test(html)) continue;
+    const relative = path.relative(root, file).split(path.sep).join('/').replace(/(^|\/)index\.html$/, '$1');
+    pages.set(`https://ruxar.com/${relative}`, html);
+  }
+  assert.deepEqual(listed, [...pages.keys()].sort());
+  const linked = new Set();
+  for (const [page, html] of pages)
+    for (const [, href] of html.matchAll(/<a\b[^>]*href="([^"]+)"/g)) {
+      const target = new URL(href.replaceAll('&amp;', '&'), page);
+      const url = target.origin + target.pathname;
+      if (url !== page) linked.add(url);
+    }
+  for (const page of pages.keys()) assert.ok(linked.has(page), `Orphan page: ${page}`);
 });
