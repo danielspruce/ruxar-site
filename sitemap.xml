@@ -101,6 +101,12 @@
   <!-- Copy a <url> block and update the <loc> and <lastmod> -->
 
   <url>
+    <loc>https://ruxar.com/blog/posts/gamemaker-pricing.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
     <loc>https://ruxar.com/blog/gamemaker-should-you-buy-it/</loc>
     <lastmod>2026-11-02</lastmod>
     <priority>0.8</priority>
