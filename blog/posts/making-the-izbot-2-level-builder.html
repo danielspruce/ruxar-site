@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Making the iZBOT 2 Level Builder in Four Days | Ruxar</title>
+  <meta name="description" content="How the iZBOT 2 Level Builder was made in four days with Claude Code: the editor, all 80 levels as examples, a level generator and a tester, with screenshots." />
+  <link rel="canonical" href="https://ruxar.com/blog/posts/making-the-izbot-2-level-builder.html" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://ruxar.com/blog/posts/making-the-izbot-2-level-builder.html" />
+  <meta property="og:title" content="Making the iZBOT 2 Level Builder in Four Days" />
+  <meta property="og:description" content="How the iZBOT 2 Level Builder was made in four days with Claude Code: the editor, all 80 levels as examples, a level generator and a tester, with screenshots." />
+  <meta property="og:image" content="https://ruxar.com/img/izbot-2-level-builder/editor.png" />
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Making the iZBOT 2 Level Builder in Four Days",
+  "description": "How the iZBOT 2 Level Builder was made in four days with Claude Code: the editor, all 80 levels as examples, a level generator and a tester, with screenshots.",
+  "datePublished": "2026-12-28",
+  "dateModified": "2026-12-28",
+  "author": {
+    "@type": "Person",
+    "name": "Daniel Spruce", "url": "https://ruxar.com/about/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Ruxar",
+    "url": "https://ruxar.com"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://ruxar.com/blog/posts/making-the-izbot-2-level-builder.html"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://ruxar.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://ruxar.com/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Making the iZBOT 2 Level Builder in Four Days",
+      "item": "https://ruxar.com/blog/posts/making-the-izbot-2-level-builder.html"
+    }
+  ]
+}
+  </script>
+
+  <link rel="stylesheet" href="../../ruxar.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-78K4X5VXDG"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-78K4X5VXDG');
+  </script>
+  <link rel="stylesheet" href="/readability.css" />
+  <link rel="stylesheet" href="/header.css" />
+  <style>
+    .article-body figure { margin: 36px 0; }
+    .article-body figure img { display: block; margin: 0 0 10px; }
+    .article-body figcaption { color: var(--muted); font-size: .85rem; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <a href="/" class="site-brand" aria-label="Ruxar – Home">RUXAR</a>
+    <nav aria-label="Main navigation"><a href="/#games">Games</a>
+      <a href="/blog/">Blog</a>
+      <a href="/about/">About</a>
+      <a href="/press/">Press</a>
+      <a href="https://store.steampowered.com/search/?developer=Ruxar&amp;utm_source=ruxar&amp;utm_medium=website&amp;utm_campaign=ruxar&amp;utm_content=blog-posts-making-the-izbot-2-level-builder-nav-1" target="_blank" rel="noopener noreferrer" class="ncta" aria-label="View Ruxar games on Steam"><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-0.125em;flex:none;margin-right:0.5em"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>View on Steam</a></nav>
+    <button class="menu-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </header>
+  <div class="mobile-nav" aria-label="Mobile navigation"><a href="/#games">Games</a>
+      <a href="/blog/">Blog</a>
+      <a href="/about/">About</a>
+      <a href="/press/">Press</a>
+      <a href="https://store.steampowered.com/search/?developer=Ruxar&amp;utm_source=ruxar&amp;utm_medium=website&amp;utm_campaign=ruxar&amp;utm_content=blog-posts-making-the-izbot-2-level-builder-nav-2" target="_blank" rel="noopener noreferrer" class="ncta" aria-label="View Ruxar games on Steam"><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-0.125em;flex:none;margin-right:0.5em"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>View on Steam</a></div>
+
+  <main>
+    <article class="article-wrap" itemscope itemtype="https://schema.org/Article">
+
+      <a href="/blog/" class="back-link">← Back to Blog</a>
+
+<div class="article-meta"><span class="article-tag">Dev</span><time class="article-date" datetime="2026-12-28" itemprop="datePublished">December 28, 2026</time>
+        <span class="article-date">By <a href="/about/">Daniel Spruce</a> · Ruxar developer</span>
+      </div>
+<h1 itemprop="headline">Making the iZBOT 2 Level Builder in Four Days</h1>
+<p class="article-intro">Over four days at Christmas I built a level builder for iZBOT 2 without writing the code myself. I described what I wanted to Claude Code, ran each build, and sent back screenshots of what looked wrong. It now has an editor, all 80 of the game's levels as examples, a level generator, and a tester that proves a level can be finished.</p>
+<div class="article-body" itemprop="articleBody">
+
+<p>This is how it went: what I asked for, where I had to push, and what I think of working this way. The builder is not released yet. Every screenshot below was saved by the builder's own automated test.</p>
+
+<figure>
+  <img src="/img/izbot-2-level-builder/menu.png" alt="The iZBOT 2 Level Builder menu, with buttons to build a new level, generate a level, open my levels and open the example levels" width="1280" height="624" style="max-width: 100%; height: auto;" />
+  <figcaption>The menu. It uses iZBOT 2's logo, city backdrop and two fonts redrawn from the game's own.</figcaption>
+</figure>
+
+<h2>The brief</h2>
+<p>I started on 24 December with one paragraph. I pointed Claude at the iZBOT 2 GameMaker project and asked for a standalone level editor where:</p>
+<ul>
+  <li>iZBOT has the same controls, abilities and physics as in the game, and you finish a level by reaching the exit door</li>
+  <li>every block and every enemy except the bosses can be placed, and behaves as it does in the game</li>
+  <li>levels save in their own format and load on other people's machines</li>
+  <li>the design borrows from what makes other 2D level builders good, which I asked it to research first</li>
+  <li>the result can ship on Steam</li>
+</ul>
+<p>The decision that mattered most came out of that first request. Claude kept the builder in GameMaker so it could run <strong>iZBOT 2's own player and object code</strong> instead of an imitation of it. An import script copies the objects, sprites, sounds and shaders across from the game and applies a short list of patches. A jump in the builder is the same jump as in the game because it is the same code.</p>
+<p>About half an hour after that first message I asked it to run the build, and there was a working editor on screen. It could paint terrain, slopes, hazards, enemies and gadgets, switch between building and playing with Enter, and save levels as <code>.izlevel</code> files or as a share code you can paste to someone.</p>
+
+<figure>
+  <img src="/img/izbot-2-level-builder/editor.png" alt="The level editor with iZBOT 2's first level open, the enemy palette on the left and a blue line showing the tested route through the level" width="1280" height="720" loading="lazy" style="max-width: 100%; height: auto;" />
+  <figcaption>The editor with the game's first level open. The blue line is the route the tester found.</figcaption>
+</figure>
+
+<p>The research showed up as features I had not asked for by name: instant switching between building and testing, a trail showing your last run and where you died, a guide showing how far iZBOT can jump, undo, autosave, and a reminder to beat your own level before you share it.</p>
+
+<h2>Where I had to push: the look</h2>
+<p>The first build played correctly and looked wrong. My first message after running it was that the death explosion wasn't right. Most of what I typed over the next day was like that: one line and a screenshot.</p>
+<p>The tiles took the most rounds. iZBOT 2's levels were laid out by hand in GameMaker's room editor, with separate brick art for thick ground, thin pieces, slopes and every kind of corner. The builder has to work all of that out from which blocks you painted. I sent a screenshot of mismatched joins, then another when angled blocks still broke up along a ramp, along with a shot of how the game does it. The game has no art for some joins that a player can paint, so Claude built the missing tiles from the game's own bricks in each of the four worlds' colours.</p>
+
+<figure>
+  <img src="/img/izbot-2-level-builder/slopes.png" alt="A sloped arch and a thin pillar painted in the editor, with brick edges and corners drawn automatically" width="1280" height="720" loading="lazy" style="max-width: 100%; height: auto;" />
+  <figcaption>Slopes, pillars and corners after the fixes. You paint blocks; the edges are drawn for you.</figcaption>
+</figure>
+
+<p>Later I noticed that scenery set into the edge of the ground looked pasted on. In iZBOT 2 the border runs down and around those panels like a recess. I asked for that, and Claude checked the request against the original levels before building it: of 2,824 ground tiles beside edge scenery in the 80 levels, 2,822 have the border facing the scenery. It is a detail I drew by hand years ago without ever writing the rule down.</p>
+<p>I also asked for a tab for lights and ropes, a new icon, and two fonts of the builder's own redrawn from the ones the game uses. None of these took more than a sentence to ask for.</p>
+
+<h2>All 80 levels as examples</h2>
+<p>The first version shipped with four of the game's rooms as examples. On the third morning I asked for all of them, as close to the originals as it could get. A converter now reads every iZBOT 2 room and writes it as a builder level. It reported 7,259 objects carried over with their settings, such as how far a cube swings and which way a laser points.</p>
+<p>The four boss rooms are the exception. Bosses are not in the builder, so each boss room has a key card where the boss stood and the door it guarded still opens.</p>
+
+<figure>
+  <img src="/img/izbot-2-level-builder/example-level.png" alt="An iZBOT 2 level with saw blades, spikes and a sunset city background, running inside the level builder" width="1280" height="720" loading="lazy" style="max-width: 100%; height: auto;" />
+  <figcaption>One of the 80 converted levels running in the builder. You can play each one or open it in the editor.</figcaption>
+</figure>
+
+<h2>A generator that makes levels like mine</h2>
+<p>On the first evening I asked for a button that generates Easy, Medium and Hard levels. The first attempt worked, and Hard was far too easy. Drop bombs and turrets also floated in mid-air, which never happens in the game.</p>
+<p>So I told it to use the real levels as the measure. It went through where every object sits in the 80 levels and turned that into rules the generator has to follow:</p>
+<ul>
+  <li><strong>On the ceiling:</strong> drop bombs, choppers, ceiling spikes, lights and ropes</li>
+  <li><strong>Inside the ceiling:</strong> heavy turrets wholly, light turrets by half</li>
+  <li><strong>On the floor:</strong> spikes, acid, springs, flame traps, walking enemies and the exit</li>
+  <li><strong>Half sunk in the floor:</strong> saws</li>
+  <li><strong>Floor to ceiling:</strong> locked doors</li>
+</ul>
+<p>Difficulty follows the game's four worlds. Easy is framed on World 1, Medium on Worlds 2 and 3, Hard on World 4, and an object only appears from the difficulty that matches where it first appears in the game. Hard got dash sections over long spike rows, tunnels too low for a full jump, and narrow ledges between hazards.</p>
+
+<figure>
+  <img src="/img/izbot-2-level-builder/generator.png" alt="The Generate a level screen with Easy, Medium and Hard buttons and a small map of a generated Hard level called Frantic Circuit" width="1280" height="720" loading="lazy" style="max-width: 100%; height: auto;" />
+  <figcaption>The generator shows a map of each new level. Click a difficulty again for a different one.</figcaption>
+</figure>
+
+<p>I had not played any of these by hand, so how do you know Hard is hard? Claude wrote a test player that plays generated levels with iZBOT's real controls, then made a clumsy version that jumps up to 20 pixels early or late. In that run the clumsy player died 0.6 times a level on Easy, 1.0 on Medium and 13.6 on Hard.</p>
+<p>Three days later I complained that every generated level had the same basic structure: run right, drop down, run back. The generator now builds a level as a chain of legs in one of seven shapes, including zigzags, stairs, hills and a single long run, starting left as often as right and using iZBOT's wall jump to climb between legs. The test player finished 479 of 480 levels made that way. The one it failed was a Hard level where a chopper followed it into a bomb section.</p>
+
+<figure>
+  <img src="/img/izbot-2-level-builder/generated-level.png" alt="iZBOT mid-jump over spike pits in a generated level with a misty city background" width="1280" height="720" loading="lazy" style="max-width: 100%; height: auto;" />
+  <figcaption>The test player partway through a generated level.</figcaption>
+</figure>
+
+<h2>Proving a level can be finished</h2>
+<p>Claude's reports kept including a line I appreciated: none of the 80 example levels had been played through to its door. They loaded and started safely, and that was all anyone could say. So that afternoon I asked for a test harness that plays every level, works out whether it can be finished, and saves the solution.</p>
+<p>What came back was bigger than I expected. There is a second copy of iZBOT's movement, written in Rust and matched to the game frame for frame, with a search over key presses to find a way to the exit. The game then plays the route it found. <strong>A level only counts as solved when the real game, fed those key presses, reaches the door.</strong></p>
+<p>The first run proved 75 of the 80. I asked it to model more enemies, and choppers, spider tanks, chasers and stingrays went in, which got it to 78. Levels 34 and 74 held out. When I asked it to try those two, the fix was in the search and not the physics: it had been drowning in states where iZBOT was already falling to its death. After that a run from scratch solved all 80 in 64 minutes.</p>
+<p>The check on the copy is the part I would not have thought to ask for. A comparison mode feeds the same random key presses to the solver and the game and reports the first frame where they disagree. Over 2,000 runs, 3 differ, each by a fraction of a pixel on an enemy's shot or a line of sight that clips a corner.</p>
+
+<figure>
+  <img src="/img/izbot-2-level-builder/tested.png" alt="The editor showing a dialog that reads This level can be finished, with a Watch it button" width="1280" height="720" loading="lazy" style="max-width: 100%; height: auto;" />
+  <figcaption>Test in the editor. Watch it plays the route the tester found.</figcaption>
+</figure>
+
+<p>Then I asked for the same thing inside the editor. There is now a Test button beside Play. It searches while you keep working, plays the route in the game, and tells you one of four things: the level can be finished, the exit is walled off, no route was found, or routes were found but the game did not finish on any of them. Only the walled-off answer is certain. "No route found" means the search gave up, and the builder says so.</p>
+<p>A route that works is saved in the level file and the title shows "(tested)". Change anything that affects play and the mark goes. Change only scenery, lights or the name and it stays.</p>
+
+<h2>What I think of working this way</h2>
+<p><strong>Using the game's own code was the right call.</strong> I spent years on how iZBOT moves. A level builder where the jump is slightly off would be a different game. Importing the real objects meant that question never came up.</p>
+<p><strong>The tests are why "run it" was enough.</strong> I never asked for a test suite. The builder has a self test that opens the game, paints, plays, saves, loads every example and saves screenshots as it goes. It stood at 71 checks after the first build and 175 now. When I sent a screenshot of a broken join, that shape went into the tests. It is also why I could step away for hours and trust what was there when I came back.</p>
+<p><strong>My job became looking and judging.</strong> My typical message was "run it", then a sentence about what was off: the corners, the explosion, the difficulty, levels that all felt the same. Claude could measure my levels, and it did, but someone still had to say that Hard was too easy.</p>
+<p><strong>The honest reports shaped the project.</strong> Each summary said what had and hadn't been checked, and "not played through" is what led to the solver. The same goes for the fonts. Renaming two redrawn fonts does not settle their licences, and it told me that plainly, so it is still on my list.</p>
+<p><strong>It is not finished.</strong> I have not played all 80 converted levels by hand. The editor is built around a mouse and has not been tried on a controller or a Steam Deck. The build has not been run on a machine that has never had GameMaker on it.</p>
+
+<h2>What happens next</h2>
+<p>The plan is to release the builder as DLC for iZBOT 2 on Steam, so it installs alongside the game and the example levels go to people who own it. I asked whether a free standalone app would do more for the game. There is very little data either way, and DLC keeps levels, cloud saves and a possible Steam Workshop under the game's own page, where its players already are.</p>
+<p>I ran the same process for the original iZBOT over the same few days, so there are two builders. Neither has a release date. If you want to know the levels before you can edit them, both games are on Steam now, and <a href="izbot-vs-izbot-2.html">iZBOT vs iZBOT 2</a> covers how they differ.</p>
+
+<div class="cta-box">
+  <h3>Play the Levels First</h3>
+  <p>All 80 levels in the builder come from iZBOT 2, a precision platformer with a dash, a double jump and wall slides.</p>
+  <a href="https://store.steampowered.com/app/1452790/IZBOT_2/?utm_source=ruxar&amp;utm_medium=website&amp;utm_campaign=izbot2&amp;utm_content=blog-posts-making-the-izbot-2-level-builder-cta-1" class="btn btn-steam" target="_blank" rel="noopener noreferrer" data-track="steam-click" data-game="izbot2" aria-label="View iZBOT 2 on Steam"><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-0.125em;flex:none;margin-right:0.5em"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>View iZBOT 2 on Steam</a>
+</div>
+
+<div class="related-reading" style="margin-top:48px;padding-top:32px;border-top:1px solid rgba(255,255,255,0.1);">
+  <h2>Related Reading</h2>
+  <ul>
+    <li><a href="izbot-indie-game-postmortem.html">iZBOT Postmortem: Development Costs &amp; Revenue</a></li>
+    <li><a href="indie-platformer-dev-lessons.html">5 Lessons From Shipping an Indie Platformer on Steam</a></li>
+    <li><a href="izbot-2-review.html">iZBOT 2 Review – Is the Sequel Worth It?</a></li>
+  </ul>
+</div>
+
+</div>
+      <div class="article-footer-nav">
+        <a href="/blog/" class="back-link">← All Posts</a>
+        <a href="pixel-art-robot-platformers-steam.html" class="btn btn-outline">← Previous Post</a>
+      </div>
+
+    </article>
+  </main>
+
+  <footer>
+    <div class="c fi">
+      <p class="fc">© 2014–2026 Ruxar. All rights reserved.</p>
+      <nav aria-label="Footer navigation" class="fl">
+        <a href="/">Home</a>
+        <a href="/blog/">Blog</a>
+        <a href="/about/">About</a>
+        <a href="/press/">Press</a>
+        <a href="https://store.steampowered.com/search/?developer=Ruxar&amp;utm_source=ruxar&amp;utm_medium=website&amp;utm_campaign=ruxar&amp;utm_content=blog-posts-making-the-izbot-2-level-builder-footer-1" target="_blank" rel="noopener">Steam</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/site.js" defer></script>
+</body>
+</html>
