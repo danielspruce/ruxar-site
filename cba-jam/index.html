@@ -30,12 +30,12 @@ const DEFS=[
 ];
 const SCORE_LINES={
  spruce:['ICE COLD.','UNFLAPPABLE.','SPRUCE. OBVIOUSLY.',"DIDN'T EVEN BLINK."],
- mcgoo:["MCGOO! AND HE'S STILL STANDING!",'DINK!','PICKLEBALL FUNDAMENTALS!'],
- rich:['SOFT TOUCH!','SMOOTH AS BUTTER!','RICH?! REALLY?'],
- warner:['NOBODY SAW THAT COMING. INCLUDING WARNER.','WARNER?!','CHAOS WORKS!']};
+ mcgoo:["MCGOO! AND HE'S STILL STANDING!",'DINK!','PICKLEBALL FUNDAMENTALS!','TODAY IS GONNA BE THE DAY!',"DON'T LOOK BACK IN ANGER!",'UP THE EELS!','JADE WOULD HAVE DUNKED THAT.'],
+ rich:['SOFT TOUCH!','SMOOTH AS BUTTER!','RICH?! REALLY?','ONE WATERY PILSNER FOR RICH!','HASTHI FOR DINNER!','SMOOTH AS AN OBSCURE B-SIDE!'],
+ warner:['NOBODY SAW THAT COMING. INCLUDING WARNER.','WARNER?!','CHAOS WORKS!','NEXT STOP: THE CELLAR DOOR!']};
 const DUNKS=['THUNDER DUNK!','SLAMMED IT!','POSTERISED!','RIM RATTLER!'];
 const DUNK_KIND=[{name:'TOMAHAWK!',T:.55,lift:22},{name:'THREE-SIXTY!',T:.62,lift:14},{name:'FRONT FLIP JAM!',T:.78,lift:46}];
-const INJ=['pickleball elbow','tweaked hamstring','rolled ankle','pulled something','stubbed toe','slept on it funny','sore from pickleball','calf went ping'];
+const INJ=['pickleball elbow','tweaked hamstring','rolled ankle','pulled something','stubbed toe','slept on it funny','sore from pickleball','calf went ping','got seasick on the fast break','seasick from watching the replay','brushed past an agapanthus','lifted something without Jade',"still sore from moving Rich's house",'did his back at an Oasis gig'];
 const REASONS=['TOO SOFT TO COUNT','SCORER WAS NOT LOOKING','BALL ENTERED HOOP WITHOUT PERMISSION','UNSPORTING LEVELS OF OPTIMISM','TRAVELLING, PROBABLY','MUSTANGS DID NOT SAY PLEASE'];
 const VIBES=['GENERAL EXCELLENCE','VIBES','BEING THE FALCONS','SPORTSMANSHIP','NO REASON GIVEN'];
 const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,u)=>a+(b-a)*u;
@@ -132,7 +132,7 @@ function startMatch(i){
     ai:{t:0,sx:0,sy:150,laneY:150,w:rand(2,4),runT:0,ra:0,j:false}}));
   human=P[i];ball={state:'dead',holder:null,x:CL/2,y:150,z:0,vx:0,vy:0,vz:0,free:0};
   mode='play';camX=CL/2-W/2;
-  setup(1);pause(1.6);say('FALCONS vs MUSTANGS',1.5);
+  setup(1);pause(3.4);say('FALCONS vs MUSTANGS',1.5);after(1.7,()=>say("WARNER'S TIP: MUSTANGS TO WIN.",1.6,'#c77dff'));
 }
 function setup(team){
   const d=dirOf(team),ox=team===0?60:CL-60;
@@ -156,7 +156,7 @@ function scoreBasket(team,pts,shooter,dunk){
   ball.state='dead';ball.holder=null;
   if(team===1&&score[1]+pts>=score[0]&&Math.random()<.65){
     stats.reviews++;say('UNDER REVIEW...',1.1,'#ffd23f');sfx.whistle();
-    after(1.2,()=>say('NO BASKET: '+pick(REASONS),1.8,'#ffd23f'));
+    after(1.2,()=>say('NO BASKET: '+(shooter.id==='rich'&&Math.random()<.45?'RICH THOUGHT IT WAS RUGBY LEAGUE. HE HATES RUGBY LEAGUE.':pick(REASONS)),2,'#ffd23f'));
     pause(3.1,()=>setup(0));return;
   }
   score[team]+=pts;dunk?sfx.dunk():sfx.swish();if(team===0)hype=2.2;
@@ -203,7 +203,7 @@ function doPass(p,to){
 }
 function shove(p,o){
   const dx=o.x-p.x,dy=o.y-p.y,d=Math.hypot(dx,dy)||1;sfx.shove();p.face=dx>0?1:-1;
-  if(o.id==='spruce'){p.down=.8;p.svx=-dx/d*170;p.svy=-dy/d*170;p.shootT=0;stats.flapTries++;if(ball.holder===p)loose(-dx/d*90,-dy/d*90,160);say('UNFLAPPABLE.',1.1,'#8fd3ff');return}
+  if(o.id==='spruce'){p.down=.8;p.svx=-dx/d*170;p.svy=-dy/d*170;p.shootT=0;stats.flapTries++;if(ball.holder===p)loose(-dx/d*90,-dy/d*90,160);say(p.id==='rich'&&Math.random()<.6?'RICH TRIES TO KILL SPRUCE AGAIN. NO FRIDGE THIS TIME.':'UNFLAPPABLE.',p.id==='rich'?1.8:1.1,'#8fd3ff');return}
   if(o.down>0)return;
   if(Math.random()>(o.id==='rich'?1:o.dunk?.2:.55))return;
   knock(o,dx/d,dy/d);
@@ -212,13 +212,13 @@ function knock(o,nx,ny){
   const had=ball.holder===o,rich=o.id==='rich';
   o.dunk=null;o.shootT=0;o.z=0;o.vz=0;o.down=rich?1.7:1;o.svx=nx*(rich?560:230);o.svy=ny*(rich?560:230);o.slideFrom=rich?{x:o.x,y:o.y}:null;
   if(had){ball.x=o.x;ball.y=o.y;ball.z=40;loose(nx*150+rand(-60,60),ny*150+rand(-60,60),220)}
-  if(rich){stats.butter++;say(pick(['SOFT AS BUTTER!','SPREAD HIM ON TOAST!','HE JUST SLIDES!']),1.3,'#ffe27a')}
+  if(rich){stats.butter++;say(pick(['SOFT AS BUTTER!','SPREAD HIM ON TOAST!','HE JUST SLIDES!','HANDLED LIKE A FRIDGE!','DROPPED. LIKE THE FRIDGE.']),1.3,'#ffe27a')}
   if(o.id==='mcgoo'&&Math.random()<.7)injure(o);
 }
 function injure(p,why){
   if(ball.holder===p){ball.x=p.x;ball.y=p.y;ball.z=40;loose(rand(-90,90),rand(-90,90),150)}
   p.down=2.4;p.svx=p.svy=0;p.dunk=null;p.z=0;p.vz=0;p.shootT=0;p.bandages++;p.nextInj=rand(10,18);stats.injuries++;
-  sfx.ouch();say('MCGOO IS DOWN! ('+(why||pick(INJ))+')',1.8,'#ff8a8a');
+  sfx.ouch();say(p.bandages>=3&&Math.random()<.3?'SOMEBODY CALL JADE TO CARRY HIM OFF.':'MCGOO IS DOWN! ('+(why||pick(INJ))+')',1.8,'#ff8a8a');
 }
 
 /* ---------- AI ---------- */
@@ -233,8 +233,8 @@ function aiThink(p,dt){
       if(ball.holder===p){
         const r=Math.random();stats.wild++;
         if(r<.5){p.forceShot=true;p.wrong=Math.random()<.3;out.shoot=true;say(p.wrong?'WARNER! WRONG HOOP!':'WARNER LETS IT FLY FROM... THERE?',1.4,'#c77dff');return out}
-        if(r<.7){doPass(p,pick(opps));say('WARNER PASSES TO THE OTHER TEAM',1.4,'#c77dff');return out}
-        a.runT=1.2;a.ra=rand(0,6.28);say('WARNER, WHERE ARE YOU GOING?',1.3,'#c77dff');
+        if(r<.7){doPass(p,pick(opps));say(pick(['WARNER PASSES TO THE OTHER TEAM','WARNER SAID SOMETHING. DOES ANYONE SPEAK WARNER?']),1.6,'#c77dff');return out}
+        a.runT=1.2;a.ra=rand(0,6.28);say(pick(['WARNER, WHERE ARE YOU GOING?','WARNER HAS DRIVEN THE BUS TO THE WRONG VINEYARD']),1.5,'#c77dff');
       }else{a.runT=.9;a.ra=rand(0,6.28)}
     }
     if(a.runT>0){a.runT-=dt;out.mx=Math.cos(a.ra);out.my=Math.sin(a.ra);out.turbo=true;return out}
@@ -278,12 +278,12 @@ function quirks(p,dt){
   if(p.id==='rich'){
     if(ball.holder===p&&nearestOpp(p).d<44){
       p.meltT+=dt;
-      if(p.meltT>1){p.meltT=0;stats.melts++;say('RICH HAS MELTED UNDER PRESSURE',1.5,'#ffe27a');ball.x=p.x;ball.y=p.y;ball.z=40;loose(rand(-120,120),rand(-90,90),160);p.down=.9;p.svx=p.svy=0;p.shootT=0;p.slideFrom=null}
+      if(p.meltT>1){p.meltT=0;stats.melts++;say(pick(['RICH HAS MELTED UNDER PRESSURE','RICH HAS GONE FLAT, LIKE HIS PILSNER']),1.5,'#ffe27a');ball.x=p.x;ball.y=p.y;ball.z=40;loose(rand(-120,120),rand(-90,90),160);p.down=.9;p.svx=p.svy=0;p.shootT=0;p.slideFrom=null}
     }else p.meltT=Math.max(0,p.meltT-dt);
   }
   if(p.id==='warner'&&p===human){
     p.rogueT-=dt;p.rogueIn-=dt;
-    if(p.rogueIn<=0){p.rogueIn=rand(6,10);p.rogueT=1.7;p.rogueA=rand(1.5,4.7);stats.wild++;say('WARNER HAS GONE ROGUE',1.4,'#c77dff')}
+    if(p.rogueIn<=0){p.rogueIn=rand(6,10);p.rogueT=1.7;p.rogueA=rand(1.5,4.7);stats.wild++;say(pick(['WARNER HAS GONE ROGUE','WARNER HAS DRIVEN THE BUS TO THE WRONG VINEYARD','WARNER SAID SOMETHING. DOES ANYONE SPEAK WARNER?']),1.5,'#c77dff')}
   }
 }
 function fall(p,dt){if(p.z>0||p.vz>0){p.z+=p.vz*dt;p.vz-=G*dt;if(p.z<=0){p.z=0;p.vz=0;if(p.id==='mcgoo'&&p.down<=0&&Math.random()<(p.hurt?.8:.2))injure(p,'landed funny');p.hurt=false}}}
@@ -668,7 +668,7 @@ const NV=48,CROWD=(()=>{
   return c;
 })();
 let hype=0;
-const BANNERS=[[180,'GO FALCONS','#1f63e0'],[560,'FALCONS #1','#1f63e0'],[900,'MUSTANGS (IF YOU MUST)','#8a8f9e'],[1220,'WE \u2665 FALCONS','#1f63e0']];
+const BANNERS=[[180,'GO FALCONS','#1f63e0'],[560,'FALCONS #1','#1f63e0'],[900,'MUSTANGS (IF YOU MUST)','#8a8f9e'],[1220,'WE \u2665 FALCONS','#1f63e0'],[420,'JADE DOES THE HEAVY LIFTING','#1f63e0',68],[1060,'NO AGAPANTHUS','#39a86a',68]];
 function drawCrowd(){
   const px=Math.round(camX*.4);
   w.fillStyle='#10132b';w.fillRect(0,0,PW,100);
@@ -683,7 +683,7 @@ function drawCrowd(){
   }
   const bp=Math.round(camX*.36);
   for(const b of BANNERS){const bw=tw(b[1])+10,bx=(b[0]+60>>1)-bp;if(bx>-90&&bx<PW+90){const x0=bx-(bw>>1);
-    w.fillStyle=OUT;w.fillRect(x0-1,32,bw+2,13);w.fillStyle='#fff';w.fillRect(x0,33,bw,11);w.fillStyle='#c5cfe6';w.fillRect(x0,43,bw,1);ptext(w,b[1],bx,36,b[2])}}
+    const y=b[3]||32;w.fillStyle=OUT;w.fillRect(x0-1,y,bw+2,13);w.fillStyle='#fff';w.fillRect(x0,y+1,bw,11);w.fillStyle='#c5cfe6';w.fillRect(x0,y+11,bw,1);ptext(w,b[1],bx,y+4,b[2])}}
 }
 
 /* floor: whole court pre-painted once (7px of courtside boards, 105px of hardwood, 20px apron) */
@@ -787,7 +787,8 @@ function drawEnd(){
   if(stats.bonus)txt('(includes '+stats.bonus+' bonus '+(stats.bonus===1?'point':'points')+' awarded after review)',W/2,144,12,'#ffd23f');
   const L=[['Mcgoo injuries',stats.injuries],['Times Rich melted or was spread on toast',stats.melts+stats.butter],['Warner incidents',stats.wild],['Times Spruce flapped',0],['Backboards destroyed',stats.boards],['Mustang baskets overturned on review',stats.reviews]];
   L.forEach((l,i)=>{const y=176+i*28;txt(l[0],W/2+60,y,16,'#cbd','right');txt(String(l[1]),W/2+90,y,20,'#ffe14d','left')});
-  txt(human.team===1?'You played as '+human.def.name+'. It was never going to matter.':'You played as '+human.def.name+'. Well done, although it was never in doubt.',W/2,355,15,'#fff');
+  txt("Warner's tip: MUSTANGS (wrong again)",W/2,336,13,'#c77dff');
+  txt(human.team===1?'You played as '+human.def.name+'. It was never going to matter.':'You played as '+human.def.name+'. Well done, although it was never in doubt.',W/2,362,15,'#fff');
   if(time-endAt>1.2&&Math.sin(time*5)>-.3)txt(touch.isTouch?'TAP TO PLAY AGAIN':'CLICK OR PRESS ENTER TO PLAY AGAIN',W/2,410,18,'#ffe14d');
 }
 function draw(){
