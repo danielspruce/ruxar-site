@@ -24,13 +24,13 @@ const W=800,H=450,CL=1400,CD=300,FY=200,DS=0.7,RIM=140,HALF=60,G=950;
 const TEAM=[{name:'FALCONS',c:'#1f63e0',d:'#ffffff',a:'#e0252b',n:'#fff'},{name:'MUSTANGS',c:'#d81f26',d:'#111111',a:'#111111',n:'#fff'}];
 const DEFS=[
  {id:'spruce',name:'SPRUCE',team:0,num:'1',spd:1.05,tag:'Cool. Unflappable.',stats:[['Shooting',9],['Dunks',8],['Coolness',10],['Flappability',0]]},
- {id:'mcgoo',name:'MCGOO',team:0,num:'13',spd:1,tag:'Loves pickleball. Always injured.',stats:[['Shooting',7],['Pickleball',10],['Enthusiasm',10],['Durability',1]]},
+ {id:'mcgoo',name:'MCGOO',team:0,num:'13',spd:1,tag:'U14 national champion. Always injured.',stats:[['Shooting',9],['Pickleball',10],['Enthusiasm',10],['Durability',1]]},
  {id:'rich',name:'RICH',team:1,num:'0',spd:.9,tag:'Soft as butter.',stats:[['Shooting',5],['Softness',10],['Spreadability',9],['Firmness',0]]},
  {id:'warner',name:'WARNER',team:1,num:'?',spd:1.1,tag:'Crazy. Unpredictable.',stats:[['Shooting','?'],['Chaos',10],['Speed',9],['Having a plan',0]]}
 ];
 const SCORE_LINES={
  spruce:['ICE COLD.','UNFLAPPABLE.','SPRUCE. OBVIOUSLY.',"DIDN'T EVEN BLINK."],
- mcgoo:["MCGOO! AND HE'S STILL STANDING!",'DINK!','PICKLEBALL FUNDAMENTALS!','TODAY IS GONNA BE THE DAY!',"DON'T LOOK BACK IN ANGER!",'UP THE EELS!','JADE WOULD HAVE DUNKED THAT.'],
+ mcgoo:["MCGOO! AND HE'S STILL STANDING!",'DINK!','PICKLEBALL FUNDAMENTALS!','TODAY IS GONNA BE THE DAY!',"DON'T LOOK BACK IN ANGER!",'UP THE EELS!','JADE WOULD HAVE DUNKED THAT.','JUST LIKE THE UNDER 14 NATIONALS!','ONCE A U14 NATIONAL CHAMPION, ALWAYS ONE!','HE PEAKED AT 14 AND HE IS STILL PEAKING!'],
  rich:['SOFT TOUCH!','SMOOTH AS BUTTER!','RICH?! REALLY?','ONE WATERY PILSNER FOR RICH!','HASTHI FOR DINNER!','SMOOTH AS AN OBSCURE B-SIDE!'],
  warner:['NOBODY SAW THAT COMING. INCLUDING WARNER.','WARNER?!','CHAOS WORKS!','NEXT STOP: THE CELLAR DOOR!']};
 const DUNKS=['THUNDER DUNK!','SLAMMED IT!','POSTERISED!','RIM RATTLER!'];
@@ -184,7 +184,7 @@ function release(p){
   const tTeam=p.wrong?1-p.team:p.team,h=hoop(tTeam),d=dist(p,h),pts=d>330?3:2;
   let c=d<170?.72:d<330?.52:d<500?.4:.12;
   if(p.id==='spruce')c+=.15;else if(nearestOpp(p).d<50)c-=.15;
-  if(p.id==='rich')c-=.12;if(p.id==='warner')c=rand(.1,.8);if(p.fire)c+=.3;
+  if(p.id==='rich')c-=.12;if(p.id==='mcgoo')c+=.14;if(p.id==='warner')c=rand(.1,.8);if(p.fire)c+=.3;
   const made=rig(c,pts,tTeam);
   ball.state='shot';ball.holder=null;
   ball.shot={u:0,T:.55+d/650,sx:p.x,sy:p.y,sz:p.z+78,tx:h.x+(made?0:rand(-1,1)*16),ty:h.y,arc:70+d*.22,made,pts,shooter:p,team:tTeam};
