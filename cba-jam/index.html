@@ -576,7 +576,7 @@ function paintPlayer(g,p,lying){
     R(fx-1,fy,3,1,'#fff');R(fx-1,fy+1,5,1,K.shoe);R(fx-1,fy+2,5,1,K.sole);
   }
   /* shorts */
-  R(-5,-19+bob,10,6,K.s);R(-5,-19+bob,2,6,K.ss);R(-5,-14+bob,10,1,K.hem);R(-1,-15+bob,1,2,K.ss);
+  {const mg=p.id==='mcgoo',a=mg?K.j:K.s,b=mg?K.js:K.ss;R(-5,-19+bob,10,6,a);R(-5,-19+bob,2,6,b);R(-5,-14+bob,10,1,mg?'#ffd23f':K.hem);R(-1,-15+bob,1,2,b)}
   /* jersey */
   R(-5,-30+bob,11,11,K.j);R(-5,-30+bob,2,11,K.js);R(5,-29+bob,1,8,K.jl);g.clearRect(-5,-30+bob,1,1);g.clearRect(5,-30+bob,1,1);
   if(p.id==='mcgoo'){const Y='#ffd23f',Yd='#c99a17';R(-3,-23+bob,9,2,Y);R(-5,-23+bob,2,2,Yd);R(-4,-29+bob,2,1,Y);R(3,-29+bob,2,1,Y);R(-2,-30+bob,5,1,Y);R(-1,-30+bob,3,1,S[1]);R(-5,-20+bob,11,1,Y)}  /* Mcgoo wears blue and gold */
