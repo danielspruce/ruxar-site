@@ -98,7 +98,8 @@ test('game page tracking measures internal interest without collecting query str
 test('all public content headers use the Ruxar logo and homepage navigation', () => {
   for (const file of files) {
     const html = fs.readFileSync(file, 'utf8');
-    if (file.includes('design-concepts') || /http-equiv="refresh"|window\.location\.replace/i.test(html)) continue;
+    // cba-jam is a full-screen, unlisted game page with no studio header.
+    if (file.includes('design-concepts') || file.includes('cba-jam') || /http-equiv="refresh"|window\.location\.replace/i.test(html)) continue;
     // Photomosaica is a standalone product page: footer links replace the studio header.
     if (path.relative(root, file) === path.join('photomosaica', 'index.html')) {
       assert.match(html, /<footer>[\s\S]*<a href="\/">Ruxar<\/a>/);
