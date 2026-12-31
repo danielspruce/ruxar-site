@@ -579,7 +579,8 @@ function paintPlayer(g,p,lying){
   R(-5,-19+bob,10,6,K.s);R(-5,-19+bob,2,6,K.ss);R(-5,-14+bob,10,1,K.hem);R(-1,-15+bob,1,2,K.ss);
   /* jersey */
   R(-5,-30+bob,11,11,K.j);R(-5,-30+bob,2,11,K.js);R(5,-29+bob,1,8,K.jl);g.clearRect(-5,-30+bob,1,1);g.clearRect(5,-30+bob,1,1);
-  R(-2,-30+bob,5,1,K.t);R(-1,-30+bob,3,1,S[1]);R(-5,-20+bob,11,1,K.t);if(p.team===0)R(-5,-21+bob,11,1,'#fff');
+  if(p.id==='mcgoo'){const Y='#ffd23f',Yd='#c99a17';R(-3,-23+bob,9,2,Y);R(-5,-23+bob,2,2,Yd);R(-4,-29+bob,2,1,Y);R(3,-29+bob,2,1,Y);R(-2,-30+bob,5,1,Y);R(-1,-30+bob,3,1,S[1]);R(-5,-20+bob,11,1,Y)}  /* Mcgoo wears blue and gold */
+  else{R(-2,-30+bob,5,1,K.t);R(-1,-30+bob,3,1,S[1]);R(-5,-20+bob,11,1,K.t);if(p.team===0)R(-5,-21+bob,11,1,'#fff')}
   ptext(g,p.def.num,.5,-28+bob,'#fff',1,.5,p.face<0);
   /* near arm trails; Mcgoo just holds his pickleball bat still in it */
   if(p.id==='mcgoo'){const h=arm(-4,sy,-.15,-2.3,S[0]);pl(g,h[0],h[1]-1,h[0],h[1]-3,1,'#3a3a44');R(h[0]-3,h[1]-12,6,9,'#39c46a');R(h[0]-3,h[1]-12,1,9,'#1c7a3d');R(h[0]-3,h[1]-4,6,1,'#1c7a3d');R(h[0]-1,h[1]-11,2,2,'#8cf0b0')}
