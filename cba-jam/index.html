@@ -78,7 +78,7 @@ function say(text,dur,c){msg={t:dur||1.6,dur:dur||1.6,text,c:c||'#fff'};speak(te
 /* ---------- input ---------- */
 const keys={},inp={shoot:false,pass:false},touch={joy:null,isTouch:false};
 const BTN={shoot:{x:722,y:350,r:46},pass:{x:620,y:392,r:36}};
-const MUTE={x:W-24,y:62,r:16};
+const MUTE={x:W-24,y:62,r:16},JR=72;   /* thumb stick radius */
 function toL(t){const r=cv.getBoundingClientRect();return{x:(t.clientX-r.left)/r.width*W,y:(t.clientY-r.top)/r.height*H}}
 function press(x,y,id){
   audioInit();
@@ -91,7 +91,12 @@ function moveT(x,y,id){if(touch.joy&&touch.joy.id===id){touch.joy.x=x;touch.joy.
 function releaseT(id){if(touch.joy&&touch.joy.id===id)touch.joy=null}
 addEventListener('touchstart',e=>{e.preventDefault();if(!touch.isTouch){touch.isTouch=true;resize()}for(const t of e.changedTouches){const l=toL(t);press(l.x,l.y,t.identifier)}},{passive:false});
 addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){const l=toL(t);moveT(l.x,l.y,t.identifier)}},{passive:false});
-const tEnd=e=>{for(const t of e.changedTouches)releaseT(t.identifier)};
+function goFull(){
+  const d=document,e=d.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;
+  if(!f||d.fullscreenElement||d.webkitFullscreenElement||innerHeight>innerWidth)return;
+  try{const r=f.call(e,{navigationUI:'hide'});if(r&&r.then)r.then(()=>{try{const l=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(l&&l.catch)l.catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}
+}
+const tEnd=e=>{for(const t of e.changedTouches)releaseT(t.identifier);goFull()};
 addEventListener('touchend',tEnd);addEventListener('touchcancel',tEnd);
 addEventListener('mousedown',e=>{const l=toL(e);press(l.x,l.y,'m')});
 addEventListener('mousemove',e=>{const l=toL(e);moveT(l.x,l.y,'m')});
@@ -108,11 +113,11 @@ addEventListener('keydown',e=>{
   keys[k]=true;
 });
 addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=false});
-addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,200));
+addEventListener('fullscreenchange',resize);addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,200));
 function readInput(){
   let mx=0,my=0,turbo=false;
   const j=touch.joy;
-  if(j){const dx=j.x-j.ox,dy=j.y-j.oy,d=Math.hypot(dx,dy);if(d>8){const m=Math.min(d,50)/50;mx=dx/d*m;my=dy/d*m;turbo=d>44}}
+  if(j){const dx=j.x-j.ox,dy=j.y-j.oy,d=Math.hypot(dx,dy);if(d>8){const m=Math.min(d,JR)/JR;mx=dx/d*m;my=dy/d*m;turbo=d>JR*.88}}
   let kx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),ky=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
   if(kx||ky){const d=Math.hypot(kx,ky);mx=kx/d;my=ky/d;turbo=!!keys.Shift}
   const o={mx,my,turbo,shoot:inp.shoot,pass:inp.pass};inp.shoot=inp.pass=false;return o;
@@ -325,7 +330,7 @@ function updPlayer(p,c,dt){
   p.x=clamp(p.x+c.mx*sp*dt,25,CL-25);p.y=clamp(p.y+c.my*sp*dt*.8,8,CD-8);
   p.moving=moving;
   if(moving){p.anim+=dt*(turbo?17:11);if(Math.abs(c.mx)>.15&&p.shootT<=0)p.face=c.mx>0?1:-1}
-  p.guard=ball.state==='held'&&ball.holder.team!==p.team&&dist(p,ball.holder)<170;if(p.guard&&p.z<=0)p.face=ball.holder.x>p.x?1:-1;
+  p.guard=false;if(ball.state==='held'&&ball.holder.team!==p.team){const o=ball.holder,h=hoop(o.team),hx=h.x-o.x,hy=h.y-o.y,L=Math.hypot(hx,hy)||1,ax=p.x-o.x,ay=p.y-o.y,along=(ax*hx+ay*hy)/L,off=Math.abs(ax*hy-ay*hx)/L;p.guard=along>0&&along<Math.min(L,170)&&off<60}if(p.guard&&p.z<=0)p.face=ball.holder.x>p.x?1:-1;
   fall(p,dt);
   if(p.down>0)return;
   if(p.shootT>0){p.shootT-=dt;if(p.shootT<=0&&ball.holder===p)release(p)}
@@ -791,10 +796,10 @@ function drawHUD(){
 function drawMute(){ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.arc(MUTE.x,MUTE.y,MUTE.r,0,7);ctx.fill();ctx.font='16px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(sound?'\uD83D\uDD0A':'\uD83D\uDD07',MUTE.x,MUTE.y+1)}
 function drawControls(){
   if(!touch.isTouch)return;
-  const j=touch.joy,ox=j?j.ox:95,oy=j?j.oy:345;
-  ctx.fillStyle='rgba(255,255,255,.12)';ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ox,oy,50,0,7);ctx.fill();ctx.stroke();
-  let kx=ox,ky=oy;if(j){const dx=j.x-j.ox,dy=j.y-j.oy,d=Math.hypot(dx,dy)||1,m=Math.min(d,50);kx=ox+dx/d*m;ky=oy+dy/d*m}
-  ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.arc(kx,ky,22,0,7);ctx.fill();
+  const j=touch.joy,ox=j?j.ox:105,oy=j?j.oy:335;
+  ctx.fillStyle='rgba(255,255,255,.12)';ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ox,oy,JR,0,7);ctx.fill();ctx.stroke();
+  let kx=ox,ky=oy;if(j){const dx=j.x-j.ox,dy=j.y-j.oy,d=Math.hypot(dx,dy)||1,m=Math.min(d,JR);kx=ox+dx/d*m;ky=oy+dy/d*m}
+  ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.arc(kx,ky,32,0,7);ctx.fill();
   const off=poss===human.team&&ball.holder===human;
   const L={shoot:off?'SHOOT':'JUMP',pass:off?'PASS':'SHOVE'},C={shoot:'224,37,43',pass:'31,99,224'};
   for(const k in BTN){const b=BTN[k];ctx.fillStyle='rgba('+C[k]+','+(b.lit>0?.85:.45)+')';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.stroke();txt(L[k],b.x,b.y,k==='shoot'?16:13,'#fff')}
