@@ -34,7 +34,7 @@ const SCORE_LINES={
  rich:['SOFT TOUCH!','SMOOTH AS BUTTER!','RICH?! REALLY?','ONE WATERY PILSNER FOR RICH!','HASTHI FOR DINNER!','SMOOTH AS AN OBSCURE B-SIDE!'],
  warner:['NOBODY SAW THAT COMING. INCLUDING WARNER.','WARNER?!','CHAOS WORKS!','NEXT STOP: THE CELLAR DOOR!']};
 const DUNKS=['THUNDER DUNK!','SLAMMED IT!','POSTERISED!','RIM RATTLER!'];
-const DUNK_KIND=[{name:'TOMAHAWK!',T:1.05,H:124},{name:'THREE-SIXTY!',T:1.1,H:116},{name:'FRONT FLIP JAM!',T:1.2,H:134}];
+const DUNK_KIND=[{name:'TOMAHAWK!',T:1.5,H:235},{name:'THREE-SIXTY!',T:1.5,H:220},{name:'FRONT FLIP JAM!',T:1.7,H:255}];
 const INJ=['pickleball elbow','tweaked hamstring','rolled ankle','pulled something','stubbed toe','slept on it funny','sore from pickleball','calf went ping','got seasick on the fast break','seasick from watching the replay','brushed past an agapanthus','lifted something without Jade',"still sore from moving Rich's house",'did his back at an Oasis gig'];
 const REASONS=['TOO SOFT TO COUNT','SCORER WAS NOT LOOKING','BALL ENTERED HOOP WITHOUT PERMISSION','UNSPORTING LEVELS OF OPTIMISM','TRAVELLING, PROBABLY','MUSTANGS DID NOT SAY PLEASE'];
 const VIBES=['GENERAL EXCELLENCE','VIBES','BEING THE FALCONS','SPORTSMANSHIP','NO REASON GIVEN'];
@@ -176,7 +176,7 @@ function doShoot(p){
   if(ball.holder===p){
     if(p===human&&p.id==='warner'&&Math.random()<.15){p.wrong=true;stats.wild++}
     const d=dist(p,hoop(p.team));
-    if(d<140&&!p.wrong&&!p.forceShot)startDunk(p);
+    if(d<190&&!p.wrong&&!p.forceShot)startDunk(p);
     else{p.vz=300;p.z=.1;p.shootT=.2;p.face=(p.wrong?-1:1)*dirOf(p.team)}
   }else{p.vz=350;p.z=.1}
 }
@@ -292,7 +292,7 @@ function updPlayer(p,c,dt){
   if(p.dunk){
     const k=p.dunk;k.u+=dt/k.T;const u=Math.min(1,k.u);
     /* rise fast, hang at the top in a pose, then come down hard on the rim */
-    const H=DUNK_KIND[k.kind].H,R0=.38,R1=.7,e=Math.min(1,u/R1),m=1-(1-e)*(1-e);
+    const H=DUNK_KIND[k.kind].H,R0=.34,R1=.74,e=Math.min(1,u/R1),m=1-(1-e)*(1-e);
     p.x=lerp(k.sx,k.tx,m);p.y=lerp(k.sy,k.ty,m);
     if(u<R0){const t=u/R0;p.z=H*(1-(1-t)*(1-t))}else if(u<R1)p.z=H+Math.sin((u-R0)/(R1-R0)*Math.PI)*6;else{const t=(u-R1)/(1-R1);p.z=lerp(H,RIM-70,t*t)}
     if(u>=R0&&!k.flashed){k.flashed=true;flash=.7;hype=Math.max(hype,1)}
@@ -305,7 +305,10 @@ function updPlayer(p,c,dt){
     if(k.u>=1){
       p.dunk=null;p.vz=0;p.hurt=true;
       if(ball.holder===p){
-        if(rig(.93,2,p.team)){scoreBasket(p.team,2,p,k.kind+1);if(!broken[p.team]&&Math.random()<.22)shatter(p.team)}
+        if(rig(.93,2,p.team)){
+          const h=hoop(p.team);for(const q of P)if(q.team!==p.team&&q.down<=0&&dist(q,h)<85)knock(q,-dirOf(p.team),q.y<150?-.45:.45);   /* anyone under the rim goes flying */
+          scoreBasket(p.team,2,p,k.kind+1);if(!broken[p.team]&&Math.random()<.22){shatter(p.team);p.down=1.3}
+        }
         else{say('REJECTED BY THE RIM!',1.3);sfx.clank();ball.x=p.x;ball.y=p.y;ball.z=RIM;loose(-dirOf(p.team)*rand(150,260),rand(-100,100),260)}
       }
     }
@@ -322,6 +325,7 @@ function updPlayer(p,c,dt){
   p.x=clamp(p.x+c.mx*sp*dt,25,CL-25);p.y=clamp(p.y+c.my*sp*dt*.8,8,CD-8);
   p.moving=moving;
   if(moving){p.anim+=dt*(turbo?17:11);if(Math.abs(c.mx)>.15&&p.shootT<=0)p.face=c.mx>0?1:-1}
+  p.guard=ball.state==='held'&&ball.holder.team!==p.team&&dist(p,ball.holder)<170;if(p.guard&&p.z<=0)p.face=ball.holder.x>p.x?1:-1;
   fall(p,dt);
   if(p.down>0)return;
   if(p.shootT>0){p.shootT-=dt;if(p.shootT<=0&&ball.holder===p)release(p)}
@@ -331,8 +335,8 @@ function updPlayer(p,c,dt){
 function updBall(dt){
   const b=ball;
   if(b.state==='held'){
-    const p=b.holder;b.x=p.x+p.face*(p.dunk?p.dunk.bx:13);b.y=p.y+1;
-    b.z=p.dunk?p.z+p.dunk.bz:(p.shootT>0||p.z>0)?p.z+106:p.z+(p.moving?14+Math.abs(Math.sin(p.anim))*26:34);
+    const p=b.holder;b.x=p.x+p.face*(p.dunk?p.dunk.bx:p.moving?16:13);b.y=p.y+1;
+    b.z=p.dunk?p.z+p.dunk.bz:(p.shootT>0||p.z>0)?p.z+106:p.z+(p.moving?8+Math.abs(Math.sin(p.anim))*24:34);
   }else if(b.state==='shot'){
     const s=b.shot;s.u+=dt/s.T;const u=Math.min(1,s.u);
     b.x=lerp(s.sx,s.tx,u);b.y=lerp(s.sy,s.ty,u);b.z=lerp(s.sz,RIM,u)+s.arc*4*u*(1-u);
@@ -370,7 +374,7 @@ function shatter(team){
   say(pick(['HE BROKE THE BACKBOARD!','BACKBOARD SMASHED!','THAT IS COMING OUT OF HIS WAGES!','SOMEBODY FETCH A BROOM!']),1.8,'#8fd3ff');
 }
 function updSmoke(dt){
-  const b=ball,hot=b.state==='held'?b.holder.fire:b.state==='shot'?b.shot.shooter.fire:b.state==='pass'&&b.from.fire;
+  const b=ball,hot=b.state==='held'?b.holder.fire||!!b.holder.dunk:b.state==='shot'?b.shot.shooter.fire:b.state==='pass'&&b.from.fire;
   smokeT-=dt;
   if(hot&&smokeT<=0){smokeT=.035;smoke.push({x:b.x+rand(-4,4),y:b.y,z:b.z+rand(-4,4),a:0,life:rand(.5,.9),r:rand(2,3.5)})}
   for(let i=smoke.length-1;i>=0;i--){const s=smoke[i];s.a+=dt;s.z+=26*dt;if(s.a>=s.life)smoke.splice(i,1)}
@@ -399,6 +403,7 @@ function update(dt){
   for(let i=timers.length-1;i>=0;i--){const t=timers[i];t.t-=dt;if(t.t<=0){timers.splice(i,1);t.f()}}
   if(mode!=='play')return;
   const tx=clamp(ball.x-W/2,0,CL-W);camX+=(tx-camX)*Math.min(1,dt*5);
+  {const dk=P.find(p=>p.dunk),ty=dk?Math.max(0,36-((FY+dk.y*DS)/2-dk.z/2-58)):0;camY+=(ty-camY)*Math.min(1,dt*(dk?9:5));CY=Math.round(camY)}
   updSmoke(dt);
   if(pauseT>0){
     pauseT-=dt;for(const p of P)fall(p,dt);
@@ -428,7 +433,8 @@ function txt(s,x,y,size,c,align,stroke){ctx.font='900 '+size+'px system-ui,Arial
 const PW=W/2,PH=H/2,OUT='#17122b';
 const mk=(cw,ch)=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;return c};
 const wv=mk(PW,PH),w=wv.getContext('2d');w.imageSmoothingEnabled=false;
-const PX=x=>Math.round((x-camX)/2),PY=y=>Math.round((FY+y*DS)/2);
+const PX=x=>Math.round((x-camX)/2),PY=y=>Math.round((FY+y*DS)/2)+CY;
+let camY=0,CY=0;   /* the view pans up to follow a dunker */
 function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function art(g,rows,pal,ox,oy){for(let y=0;y<rows.length;y++){const r=rows[y];for(let x=0;x<r.length;x++){const c=pal[r[x]];if(c){g.fillStyle=c;g.fillRect(ox+x,oy+y,1,1)}}}}
 function sheet(rows,pal){const c=mk(rows[0].length,rows.length);art(c.getContext('2d'),rows,pal,0,0);return c}
@@ -558,7 +564,7 @@ function paintPlayer(g,p,lying){
   const dk=p.dunk,ps=dk?dk.pose:'',tuck=ps==='tuck',up=!dk&&(holder&&(p.shootT>0||p.z>0)||(!holder&&air));
   /* run cycle: each foot is on the ground for a third of the stride, so there is a moment with both feet in the air */
   const cyc=i=>{const t=((p.anim/6.2832+(i?0:.5))%1+1)%1;if(t<.3)return[10-20*t/.3,-4];const q=(t-.3)/.7,e=q*q*(3-2*q);return[-10+20*e-5*Math.sin(q*Math.PI)*(1-q),-4-13*Math.sin(q*Math.PI)]};
-  const f0=cyc(0),f1=cyc(1),sw=run?Math.sin(p.anim):0,bob=run?(f0[1]<-4&&f1[1]<-4?-3:-1):0,ln=run?(p.turboOn?4:3):0,l1=ln>>1,R=(x,y,ww,hh,c)=>{g.fillStyle=c;g.fillRect(x,y,ww,hh)};
+  const f0=cyc(0),f1=cyc(1),sw=run?Math.sin(p.anim):0,guard=p.guard&&!air&&!lying&&!dk&&!(p.lunge>0),bob=guard?3:run?(f0[1]<-4&&f1[1]<-4?-2:1):0,hipY=-19+Math.max(0,bob),ln=guard?1:run?(p.turboOn?5:4):0,l1=ln>>1,R=(x,y,ww,hh,c)=>{g.fillStyle=c;g.fillRect(x,y,ww,hh)};
   /* two-segment limbs: arms swing from the shoulder with a bent elbow, knees always bend forward */
   const arm=(x,y,th,bend,c)=>{const ex=x+Math.sin(th)*6,ey=y+Math.cos(th)*6,hx=ex+Math.sin(th+bend)*6,hy=ey+Math.cos(th+bend)*6;limb(g,x,y,ex,ey,3,c,S[1]);limb(g,ex,ey,hx,hy,3,c,S[1]);return[Math.round(hx),Math.round(hy)]};
   const reach=(x,y,tx,ty,c)=>limb(g,x,y,tx,ty,3,c,S[1]);
@@ -572,14 +578,16 @@ function paintPlayer(g,p,lying){
   else if(ps==='slam')reach(4,sy,12,-41,S[1]);
   else if(ps==='high'||ps==='spin')reach(4,sy,6,-51,S[1]);
   else if(tuck)reach(4,sy,5,-25,S[1]);
+  else if(guard)reach(4,sy,15,sy-8,S[1]);               /* defensive stance: crouched, arms spread */
   else if(up)reach(4,sy,8,-50,S[1]);
   else if(holder)reach(4,sy,9,clamp(-Math.round((ball.z-p.z)/2)-5,-29,-18),S[1]);
-  else arm(4,sy,run?sw*1.1:.1,run?1.7:.25,S[1]);
+  else arm(4,sy,run?sw*1.3:.1,run?1.7:.25,S[1]);
   g.translate(-l1,0);
   /* legs, far one first */
   for(let i=0;i<2;i++){
     const c=i?S[0]:S[1];let fx,fy;
-    if(run){fx=(i?f1:f0)[0];fy=(i?f1:f0)[1]}
+    if(guard){const m=p.moving?Math.sin(p.anim*1.3):0;fx=(i?-7:7)+m*2;fy=-4-(p.moving?Math.max(0,i?m:-m)*2:0)}
+    else if(run){fx=(i?f1:f0)[0];fy=(i?f1:f0)[1]}
     else if(tuck){fx=i?4:6;fy=i?-12:-14}
     else if(ps==='cock'){fx=i?7:-10;fy=i?-15:-9}          /* knee up, back leg trailing */
     else if(ps==='high'){fx=i?-12:12;fy=-11}              /* spread eagle */
@@ -588,9 +596,9 @@ function paintPlayer(g,p,lying){
     else if(air){fx=i?1:-5;fy=i?-4:-9}
     else if(pun){fx=i?-4:4;fy=-4}
     else{fx=i?-2:2;fy=-4}
-    const hx=i?-1:1,dx=fx-hx,dy=fy+19,d=Math.min(15.9,Math.hypot(dx,dy))||1,o=Math.sqrt(64-d*d/4);
-    const kx=hx+dx/2+dy/d*o,ky=-19+dy/2-dx/d*o;
-    limb(g,hx,-19,kx,ky,4,c,S[1]);limb(g,kx,ky,fx,fy,3,c,S[1]);
+    const hx=i?-1:1,dx=fx-hx,dy=fy-hipY,d=Math.min(15.9,Math.hypot(dx,dy))||1,o=Math.sqrt(64-d*d/4);
+    const kx=hx+dx/2+dy/d*o,ky=hipY+dy/2-dx/d*o;
+    limb(g,hx,hipY,kx,ky,4,c,S[1]);limb(g,kx,ky,fx,fy,3,c,S[1]);
     if(p.id==='mcgoo'&&i)R(Math.round(kx)-2,Math.round(ky)-1,4,3,'#2a2a33');
     fx=Math.round(fx);fy=Math.round(fy);
     R(fx-1,fy-1,3,1,'#fff');R(fx-1,fy,3,3,K.shoe);R(fx+2,fy+1,3,2,K.shoe);R(fx-1,fy+3,6,1,K.sole);R(fx,fy+1,2,1,K.sole);
@@ -605,14 +613,15 @@ function paintPlayer(g,p,lying){
   ptext(g,p.def.num,.5,-35+bob,'#fff',1,.5,p.face<0);
   /* near arm trails; Mcgoo just holds his pickleball bat still in it */
   if(p.id==='mcgoo'){const h=arm(-4,sy,-.15,-2.3,S[0]);pl(g,h[0],h[1]-1,h[0],h[1]-3,1,'#3a3a44');R(h[0]-3,h[1]-12,6,9,'#39c46a');R(h[0]-3,h[1]-12,1,9,'#1c7a3d');R(h[0]-3,h[1]-4,6,1,'#1c7a3d');R(h[0]-1,h[1]-11,2,2,'#8cf0b0')}
-  else if(pun)arm(-4,sy,.5,2,S[0]);                      /* guard up */
+  else if(pun)arm(-4,sy,.5,2,S[0]);
+  else if(guard)reach(-4,sy,-13,sy-5,S[0]);                      /* guard up */
   else if(ps==='cock')arm(-4,sy,1.9,.5,S[0]);            /* free arm thrown out in front */
   else if(ps==='slam')arm(-4,sy,-.8,.3,S[0]);
   else if(ps==='high')reach(-4,sy,-13,-44,S[0]);
   else if(ps==='spin')reach(-4,sy,4,-51,S[0]);
   else if(tuck)arm(-4,sy,.6,1.3,S[0]);
   else if(up)reach(-4,sy,6,-50,S[0]);
-  else arm(-4,sy,run?-sw*1.1:-.1,run?1.7:.25,S[0]);
+  else arm(-4,sy,run?-sw*1.3:-.1,run?1.7:.25,S[0]);
   R(-2,-38+bob,4,1,S[1]);
   g.drawImage(HEAD[p.id][p.id==='warner'?twitch(time):0],-7+ln-l1,-54+bob);
   if(p.bandages){const B=[[2,-10],[-3,-30],[5,-28],[-2,-15],[2,-32],[-4,-23]];for(let i=0;i<Math.min(p.bandages,6);i++){const b=B[i];R(b[0]-1,b[1]+bob,3,1,'#fff');R(b[0],b[1]-1+bob,1,3,'#fff')}}
@@ -629,7 +638,7 @@ function drawPlayer(p){
   if(lying){p.tr=null;w.setTransform(0,-1,-f,0,sx-f*16,gy-4)}
   else if(p.dunk&&p.dunk.tuck){const a=f*(p.dunk.rot|0)*Math.PI/4,c=Math.cos(a),s=Math.sin(a);oy=-45;w.setTransform(c*f,s*f,-s,c,sx,gy-z-27)}  /* front flip, in 45 degree steps */
   else{
-    if(z<20){w.save();w.beginPath();w.rect(0,100,PW,105);w.clip();w.globalAlpha=.16-z*.006;w.setTransform(f,0,0,-1,sx,gy+z+1);w.drawImage(sc,-32,-72);w.restore();w.globalAlpha=1}  /* glossy floor reflection */
+    if(z<20){w.save();w.beginPath();w.rect(0,100+CY,PW,105);w.clip();w.globalAlpha=.16-z*.006;w.setTransform(f,0,0,-1,sx,gy+z+1);w.drawImage(sc,-32,-72);w.restore();w.globalAlpha=1}  /* glossy floor reflection */
     const tr=p.tr||(p.tr=[]);tr.push([p.x,p.y,p.z]);if(tr.length>7)tr.shift();
     for(const n of [6,3]){const q=tr[tr.length-1-n];if(!q)continue;const qx=PX(q[0]),qy=PY(q[1])-Math.round(q[2]/2);
       if(Math.abs(qx-sx)+Math.abs(qy-gy+z)<3)continue;w.globalAlpha=n>3?.14:.26;w.setTransform(f,0,0,1,qx,qy);w.drawImage(sc,-32,-72)}
@@ -710,28 +719,35 @@ let hype=0,flash=0;
 const BANNERS=[[180,'GO FALCONS','#1f63e0'],[560,'FALCONS #1','#1f63e0'],[900,'MUSTANGS (IF YOU MUST)','#8a8f9e'],[1220,'WE \u2665 FALCONS','#1f63e0'],[420,'JADE DOES THE HEAVY LIFTING','#1f63e0',68],[1060,'NO AGAPANTHUS','#39a86a',68]];
 function drawCrowd(){
   const px=Math.round(camX*.4);
-  w.fillStyle='#10132b';w.fillRect(0,0,PW,100);
-  for(let r=0;r<6;r++){
-    const y=22+r*12,sh=r<2?2:r<4?1:0,off=r%2?6:0,first=Math.floor((px-off)/12);
-    w.fillStyle=r%2?'#161b3b':'#1a2046';w.fillRect(0,y+9,PW,12);
+  w.fillStyle='#10132b';w.fillRect(0,0,PW,100+CY);
+  for(let r=-12;r<6;r++){
+    const y=22+r*12+CY,sh=r<2?2:r<4?1:0,off=r&1?6:0,first=Math.floor((px-off)/12);if(y<-16)continue;
+    w.fillStyle=r&1?'#161b3b':'#1a2046';w.fillRect(0,y+9,PW,12);
     for(let i=-1;i<PW/12+2;i++){
       const idx=first+i,h=(Math.imul(idx,73856093)^Math.imul(r+1,19349663))>>>0,ph=(h>>>9)%63/10;
       const s=Math.sin(time*(5+hype*5)+ph),cheer=Math.sin(time*1.1+ph*3.7)>(hype>0?-.5:.94);
       w.drawImage(CROWD,(h%NV)*12,(sh*2+(cheer?1:0))*16,12,16,idx*12+off-px,y+(s>.6?-1:0)-(cheer&&hype>0&&s>0?1:0),12,16);
     }
   }
-  if(flash>0)for(let i=0;i<7;i++){const x=Math.random()*PW|0,y=24+(Math.random()*66|0);w.fillStyle='#fff';w.fillRect(x-2,y,5,1);w.fillRect(x,y-2,1,5);w.fillStyle='#fff7c2';w.fillRect(x-1,y-1,3,3)}
+  if(flash>0)for(let i=0;i<7;i++){const x=Math.random()*PW|0,y=4+(Math.random()*(86+CY)|0);w.fillStyle='#fff';w.fillRect(x-2,y,5,1);w.fillRect(x,y-2,1,5);w.fillStyle='#fff7c2';w.fillRect(x-1,y-1,3,3)}
   const bp=Math.round(camX*.36);
   for(const b of BANNERS){const bw=tw(b[1])+10,bx=(b[0]+60>>1)-bp;if(bx>-90&&bx<PW+90){const x0=bx-(bw>>1);
-    const y=b[3]||32;w.fillStyle=OUT;w.fillRect(x0-1,y,bw+2,13);w.fillStyle='#fff';w.fillRect(x0,y+1,bw,11);w.fillStyle='#c5cfe6';w.fillRect(x0,y+11,bw,1);ptext(w,b[1],bx,y+4,b[2])}}
+    const y=(b[3]||32)+CY;w.fillStyle=OUT;w.fillRect(x0-1,y,bw+2,13);w.fillStyle='#fff';w.fillRect(x0,y+1,bw,11);w.fillStyle='#c5cfe6';w.fillRect(x0,y+11,bw,1);ptext(w,b[1],bx,y+4,b[2])}}
 }
 
 /* floor: whole court pre-painted once (7px of courtside boards, 105px of hardwood, 20px apron) */
-const FT=7,FLOOR=(()=>{
-  const cw=CL/2,c=mk(cw,132),g=c.getContext('2d'),r=rng(5),R=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(x,y,ww,hh)},LN='#f6f1e4';
+const FT=20,FLOOR=(()=>{
+  const cw=CL/2,c=mk(cw,125+FT),g=c.getContext('2d'),r=rng(5),R=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(x,y,ww,hh)},LN='#f6f1e4';
   const boards=[['GO FALCONS','#1f63e0','#fff'],['FALCONS #1','#f4f4f8','#1f63e0'],['CBA JAM','#16161c','#ffd23f'],['FALCONS','#e0252b','#fff'],['MUSTANGS?','#3a3f55','#8a8f9e']];
-  R(0,0,cw,FT,'#0d1022');
-  for(let i=0;i*70<cw;i++){const b=boards[i%boards.length];R(i*70+1,0,68,FT,b[1]);R(i*70+1,FT-1,68,1,'rgba(0,0,0,.25)');ptext(g,b[0],i*70+35,1,b[2])}
+  {const q=rng(23),sk=[['#e8bd98','#b98a66'],['#d39a70','#a87048'],['#a96f48','#7f4e30'],['#7a4d32','#5a3622'],['#f0d0b2','#c8a282']],hr=['#2b2118','#111118','#6b4423','#b9b9c2','#c9a04a'],
+      sh=[['#24357a','#172457'],['#5a6078','#3c4157'],['#7d2430','#571620'],['#d9dbe6','#a9adc2'],['#2f6a4a','#1f4a33'],['#1f63e0','#1646a8'],['#8a6a3c','#63492a']];
+    for(let x=1;x<cw-14;x+=15){const a=sk[q()*sk.length|0],h=hr[q()*hr.length|0],t=(x>288&&x<410)?['#f4f4f8','#c5cfe6']:sh[q()*sh.length|0],st=q()*4|0,dy=q()*2|0;
+      R(x+1,9+dy,13,5,t[0]);R(x,10+dy,15,4,t[0]);R(x,11+dy,2,3,t[1]);R(x+13,11+dy,2,3,t[1]);R(x+6,8+dy,3,2,a[1]);
+      R(x+4,1+dy,7,7,a[0]);R(x+4,6+dy,1,2,a[1]);if(st<3){R(x+4,dy,7,3,h);R(x+4,3+dy,1,2,h);if(st===2){R(x+3,2+dy,1,6,h);R(x+11,2+dy,1,6,h)}}
+      R(x+6,4+dy,1,1,'#1d1a26');R(x+9,4+dy,1,1,'#1d1a26');R(x+7,6+dy,2,1,a[1])}
+    R(290,7,120,6,'#aab0c6');R(290,7,120,1,'#e6e9f2');ptext(g,'OFFICIALS (NEUTRAL, HONEST)',350,8,'#3a3f55')}
+  R(0,FT-7,cw,7,'#0d1022');
+  for(let i=0;i*70<cw;i++){const b=boards[i%boards.length];R(i*70+1,FT-7,68,7,b[1]);R(i*70+1,FT-1,68,1,'rgba(0,0,0,.25)');ptext(g,b[0],i*70+35,FT-6,b[2])}
   const tones=['#c98a4b','#cf9253','#c2834a','#d29a5c','#c68848','#bd7f45'];
   for(let y=0;y<105;y+=3){let x=-(r()*40|0);while(x<cw){const L=26+(r()*44|0);R(x,FT+y,L,3,tones[r()*tones.length|0]);R(x+L-1,FT+y,1,3,'#b0743c');x+=L}R(0,FT+y+2,cw,1,'rgba(110,62,24,.2)')}
   for(let i=0;i<1500;i++){const lt=r()<.5;R(r()*cw|0,FT+(r()*105|0),2+(r()*6|0),1,lt?'rgba(255,232,190,.2)':'rgba(105,58,20,.16)')}
@@ -756,7 +772,7 @@ const FT=7,FLOOR=(()=>{
 })();
 function drawCourt(){
   drawCrowd();
-  w.drawImage(FLOOR,-Math.round(camX/2),100-FT);
+  w.drawImage(FLOOR,-Math.round(camX/2),100-FT+CY);
 }
 function drawHUD(){
   ctx.fillStyle='#0b0b14';ctx.fillRect(0,0,W,40);
